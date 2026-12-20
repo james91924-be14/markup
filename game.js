@@ -43,8 +43,11 @@
 
   // ==================== 全螢幕控制器（預設入場自動全螢幕 ＋ 全場景一鍵切換 ＋ 手機／iOS 友善降級） ====================
   const DISPLAY_PREFS_KEY = "MARKUP_V11_DISPLAY_PREFS";
+  const IN_SHELL_FRAME = (window.parent && window.parent !== window);
   const vaultFullscreen = {
     autoOnEnter: true,
+    _shellActive: false,
+    _shellSupported: null,
     load() {
       try {
         const raw = localStorage.getItem(DISPLAY_PREFS_KEY);
@@ -58,6 +61,7 @@
       try { localStorage.setItem(DISPLAY_PREFS_KEY, JSON.stringify({ autoOnEnter: this.autoOnEnter })); } catch (e) {}
     },
     isSupported() {
+      if (IN_SHELL_FRAME && this._shellSupported !== null) return this._shellSupported;
       const el = document.documentElement;
       return !!(
         (document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
@@ -65,6 +69,7 @@
       );
     },
     isActive() {
+      if (IN_SHELL_FRAME) return this._shellActive || !!(document.fullscreenElement || document.webkitFullscreenElement);
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     },
     isMobileTouch() {
@@ -90,16 +95,15 @@
       } catch (e) {}
     },
     syncMobileOrientationLock() {
+      // When hosted inside index.html shell, outer shell handles mobile portrait lock!
+      if (IN_SHELL_FRAME) return;
       const locked = this.isMobileTouch() && window.innerHeight > window.innerWidth;
       document.body.classList.toggle("mobile-portrait-locked", locked);
-      const forceBtn = $("btn-force-landscape");
-      const descEl = $("rotate-desc");
-      if (forceBtn) forceBtn.classList.toggle("hidden", !this.isSupported());
-      if (descEl && !this.isSupported()) {
-        descEl.innerHTML = "第七地窖拍賣廳已鎖定為<strong>橫向寬螢幕模式</strong>。請在控制中心關閉直向鎖定，並將手機橫向旋轉即可繼續遊玩。";
-      }
     },
     enter() {
+      if (IN_SHELL_FRAME) {
+        try { window.parent.postMessage({ type: "MARKUP_FS_CMD", action: "enter" }, "*"); return; } catch (e) {}
+      }
       if (!this.isSupported()) {
         this.lockLandscape();
         return;
@@ -122,6 +126,9 @@
       } catch (e) {}
     },
     exit() {
+      if (IN_SHELL_FRAME) {
+        try { window.parent.postMessage({ type: "MARKUP_FS_CMD", action: "exit" }, "*"); return; } catch (e) {}
+      }
       this.unlockOrientation();
       if (!this.isActive()) return;
       try {
@@ -136,6 +143,9 @@
       if (!this.isSupported()) {
         enqueueSpecialToast("滿版遊玩提示", "此瀏覽器不支援直接切換全螢幕；iOS Safari 請點「分享 → 加入主畫面」滿版遊玩！", 4400, false);
         return;
+      }
+      if (IN_SHELL_FRAME) {
+        try { window.parent.postMessage({ type: "MARKUP_FS_CMD", action: "toggle" }, "*"); return; } catch (e) {}
       }
       if (this.isActive()) this.exit();
       else this.enter();
@@ -185,6 +195,17 @@
     }
   };
   vaultFullscreen.load();
+  if (IN_SHELL_FRAME) {
+    window.addEventListener("message", (e) => {
+      const d = e.data;
+      if (d && d.type === "MARKUP_FS_STATE") {
+        vaultFullscreen._shellActive = !!d.active;
+        if (typeof d.supported === "boolean") vaultFullscreen._shellSupported = d.supported;
+        vaultFullscreen.syncUI();
+      }
+    });
+    try { window.parent.postMessage({ type: "MARKUP_FS_CMD", action: "query" }, "*"); } catch (e) {}
+  }
   window.vaultFullscreen = vaultFullscreen;
 
 
