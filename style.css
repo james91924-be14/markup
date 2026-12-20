@@ -1956,3 +1956,107 @@ body.mobile-portrait-locked .rotate-landscape-overlay {
   .ending-actions .img-btn { height: 42px !important; }
   .ending-actions .btn-main { font-size: 13px; }
 }
+
+
+/* ==================== v11.6 新手 10 秒白話規則卡 ＆ 盤面輔助按鈕 ==================== */
+.quick-rule-pill {
+  border: 1px solid rgba(240, 209, 144, 0.58);
+  background: rgba(158, 31, 49, 0.34);
+  color: var(--gold);
+  font-family: var(--serif);
+  font-size: 11.5px;
+  font-weight: 900;
+  padding: 1px 8px;
+  border-radius: 3px;
+  transition: background 0.16s, border-color 0.16s, transform 0.12s;
+}
+.quick-rule-pill:hover {
+  background: rgba(200, 40, 60, 0.65);
+  border-color: #FFF;
+  color: #FFF;
+  transform: translateY(-1px);
+}
+
+.newbie-rule-card {
+  width: min(860px, 94vw);
+  max-height: 90dvh;
+  overflow-y: auto;
+  background: #10141E;
+  border: 2px solid var(--crimson);
+  box-shadow: 0 0 0 1px rgba(240, 209, 144, 0.38), 0 24px 64px rgba(0, 0, 0, 0.95);
+  padding: 22px 26px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.newbie-rule-kicker {
+  font-family: monospace;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--crimson-soft);
+  text-align: center;
+}
+.newbie-rule-title {
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--gold);
+  text-align: center;
+  margin: -4px 0 2px;
+}
+.newbie-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.newbie-step-box {
+  background: #171C28;
+  border: 1.5px solid #354155;
+  padding: 14px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.newbie-step-box.is-core {
+  background: linear-gradient(160deg, rgba(66, 18, 28, 0.92), rgba(22, 26, 38, 0.96));
+  border-color: var(--gold);
+  box-shadow: 0 0 20px rgba(200, 40, 60, 0.25);
+}
+.newbie-step-box .ns-num {
+  font-size: 11.5px;
+  font-weight: 900;
+  color: var(--crimson-soft);
+  letter-spacing: 0.1em;
+}
+.newbie-step-box.is-core .ns-num { color: var(--gold); }
+.newbie-step-box h4 {
+  font-size: 17px;
+  font-weight: 900;
+  color: #FFF;
+  margin: 0;
+}
+.newbie-step-box p {
+  font-size: 13px;
+  line-height: 1.62;
+  color: #E2DCD2;
+  margin: 0;
+}
+.newbie-step-box p strong { color: var(--gold); }
+.newbie-rule-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px dashed rgba(240, 209, 144, 0.28);
+  padding-top: 12px;
+}
+.newbie-skip-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: #C4CCD8;
+  cursor: url("assets/cursor_hand.png") 6 4, pointer;
+}
+.newbie-skip-chk input { accent-color: var(--crimson); width: 15px; height: 15px; }

@@ -535,8 +535,9 @@
 
   function resetIdleTimer() {
     clearTimeout(idleTimer);
-    if (STATE.phase !== "PLAYER_TURN" || STATE.tutMode === "hand1" || $("battle-screen").classList.contains("hidden")) return;
+    if (STATE.phase !== "PLAYER_TURN" || (STATE.tutMode === "hand1" && STATE.tutStep === 0) || $("battle-screen").classList.contains("hidden")) return;
     const tok = STATE.runToken;
+    const waitMs = STATE.handNumberTotal <= 2 ? 12000 : 7500;
     idleTimer = setTimeout(() => {
       if (tok !== STATE.runToken || STATE.phase !== "PLAYER_TURN" || hasAnyBlockingModalOpen()) return;
       if (STATE.activeVirus) {
@@ -545,14 +546,14 @@
         }
         return;
       }
-      if (Math.random() < 0.5 && STATE.virusSilencedRounds <= 0) {
+      if (STATE.handNumberTotal >= 3 && Math.random() < 0.45 && STATE.virusSilencedRounds <= 0) {
         triggerVirusEvent();
       } else {
         unlockMeme(42);
         const q = STATE.playerLives <= 2 ? pick(DB.AKANE_QUIPS.lowHp) : pick(DB.AKANE_QUIPS.idle);
         if (!DB.SEATS[STATE.seatIdx].isBoss) showAkaneBubble(q.t, q.f, 4800);
       }
-    }, 6500);
+    }, waitMs);
   }
 
   // ==================== 對話與視覺小說佇列 ====================
@@ -736,7 +737,7 @@
     if (!ptr) return;
     if (!STATE.coachEnabled || STATE.phase !== "PLAYER_TURN" || $("battle-screen").classList.contains("hidden")
         || !$("uv-modal").classList.contains("hidden") || !$("pact-modal").classList.contains("hidden")
-        || !$("explore-modal").classList.contains("hidden") || !$("confirm-modal").classList.contains("hidden")) {
+        || !$("explore-modal").classList.contains("hidden") || !$("confirm-modal").classList.contains("hidden") || !$("newbie-rule-modal").classList.contains("hidden")) {
       ptr.classList.add("hidden");
       return;
     }
@@ -761,7 +762,7 @@
       hintText = `還剩 ${STATE.ap} 根蠟燭！先出張手牌探底或撩撥！`;
     } else if (STATE.holder === null) {
       targetEl = $("btn-claim");
-      hintText = "步驟③：看懂真假就搶標，假畫就推給對手！";
+      hintText = "步驟③：真畫點【搶標押封】，假畫點【推給對手】！";
     } else {
       targetEl = $("btn-pass");
       hintText = "準備好了就按這裡【落槌開牌】！";
@@ -777,6 +778,18 @@
     ptr.style.left = `${leftPx}px`;
     ptr.style.top = `${topPx}px`;
     ptr.classList.remove("hidden");
+  }
+
+
+  function openNewbieRuleModal() {
+    const chk = $("chk-newbie-rule-hide");
+    if (chk) {
+      let h = false;
+      try { h = localStorage.getItem("MARKUP_V116_HIDE_RULE") === "1"; } catch (e) {}
+      chk.checked = h;
+    }
+    hideCoachPointer();
+    $("newbie-rule-modal").classList.remove("hidden");
   }
 
   function openConfirmModal(title, desc, onConfirm) {
@@ -884,7 +897,7 @@
       unlockMeme(59);
       showAkaneBubble("「（溢價髒話）！！紅框閃得跟夜市霓虹燈一樣你還點歪三次！？你這雜魚連小腦也拿去抵押了嗎！？⟦(눈_눈)⟧」", 13, 5000);
     } else {
-      showAkaneBubble("「點閃紅框的地方啦雜魚！看不懂就先按右上【跳過教學】！⟦(´-ι_-｀)⟧」", 12, 3200);
+      showAkaneBubble("「先點中間閃紅框的【拍品畫作】開 UV 燈驗 1 枚印記，按鍵就會全部解鎖喔！」", 6, 3600);
     }
   }
 
@@ -1336,7 +1349,7 @@
 
   function onHandCardClick(handIdx) {
     if (STATE.phase !== "PLAYER_TURN") return;
-    if (STATE.tutMode === "hand1") { recordWrongTutClick(); return; }
+    if (STATE.tutMode === "hand1" && STATE.tutStep === 0) { recordWrongTutClick(); return; }
     resetIdleTimer();
     if (handIdx === STATE.ransomLockedIdx) {
       window.sfx.playWin98Error();
@@ -1455,7 +1468,7 @@
   // ==================== 環顧地窖（7大爆笑彩蛋點！） ====================
   function openExploreModal() {
     if (STATE.phase !== "PLAYER_TURN") return;
-    if (STATE.tutMode === "hand1") { recordWrongTutClick(); return; }
+    if (STATE.tutMode === "hand1" && STATE.tutStep === 0) { recordWrongTutClick(); return; }
     resetIdleTimer();
     window.sfx.playPaperRustle();
     window.sfx.playBgm("cellar", 700);
@@ -1519,7 +1532,7 @@
     window.sfx.stopSpecialSfx();
     ["tut-banner", "audio-mixer-pop", "uv-modal", "pact-modal", "explore-modal",
      "reveal-modal", "loot-modal", "buttons-modal", "confirm-modal", "meme-cg-modal",
-     "bsod-overlay", "vn-choices"].forEach(id => {
+     "bsod-overlay", "vn-choices", "newbie-rule-modal"].forEach(id => {
       const el = $(id);
       if (el) el.classList.add("hidden");
     });
@@ -1698,15 +1711,20 @@
     renderAP();
     updateHUD();
 
-    // Every-round Foolproof Tutorial Banner (skippable!)
+    // Every-round Tutorial Banner + First-Hand 10-Second Plain-Language Rule Card
     startHandTutorial();
+    if (STATE.handNumberTotal === 1) {
+      let hideRule = false;
+      try { hideRule = localStorage.getItem("MARKUP_V116_HIDE_RULE") === "1"; } catch (e) {}
+      if (!hideRule) openNewbieRuleModal();
+    }
 
     const oppSeesTrue = STATE.seals[STATE.oppPeekIdx];
     const tell = Math.random() > seat.tellHonesty ? seat.tells.bluff : (oppSeesTrue ? seat.tells.true : seat.tells.fake);
     window.spriteDirector.setMood("opp", 3, 1800, "nod");
     say(seat.name, pick(oppSeesTrue ? seat.lines.peekTrue : seat.lines.peekFake), allyNote || `【微表情】${tell}`, { actor: "opp" });
 
-    if (STATE.handNumberTotal >= 2 && STATE.virusSilencedRounds <= 0 && Math.random() < 0.48) {
+    if (STATE.handNumberTotal >= 3 && STATE.virusSilencedRounds <= 0 && Math.random() < 0.45) {
       const tok = STATE.runToken;
       setTimeout(() => {
         if (tok === STATE.runToken && STATE.phase === "PLAYER_TURN" && !hasAnyBlockingModalOpen()) triggerVirusEvent();
@@ -1768,46 +1786,62 @@
       else p.textContent = `${i + 1}?`;
     }
     $("uv-charge-lbl").textContent = `UV:${uvTable ? uvTable.chargesLeft : 1}`;
-    $("lot-uv-hint").textContent = STATE.mandatoryUvDone ? `已驗 ${STATE.revealedSeals.size}/5 印` : "必先點此驗畫";
+    $("lot-uv-hint").textContent = STATE.mandatoryUvDone ? `已驗 ${STATE.revealedSeals.size}/5 印` : "點此驗畫";
+    if (STATE.coachEnabled && STATE.phase === "PLAYER_TURN") {
+      const hintEl = $("lot-odd-hint");
+      if (hintEl && !hintEl.textContent.startsWith("斜光結果")) {
+        if (!STATE.mandatoryUvDone) {
+          hintEl.textContent = "💡 先點畫驗真假（≥3真=真畫自己搶；≤2真=假畫推對面）";
+        } else {
+          let tK = 0, fK = 0;
+          STATE.revealedSeals.forEach(idx => { if (STATE.seals[idx]) tK++; else fK++; });
+          if (tK >= 3) hintEl.textContent = `★ 已確定真畫（${tK}真）→ 建議【搶標押封】穩贏！`;
+          else if (fK >= 3) hintEl.textContent = `★ 已確定假畫（${fK}偽）→ 建議【推給對手】或打 UNO 坑殺！`;
+          else if (tK > fK) hintEl.textContent = `💡 目前偏真（${tK}真${fK}偽）→ 可【搶標】或燒蠟燭出牌探底`;
+          else if (fK > tK) hintEl.textContent = `💡 目前偏假（${tK}真${fK}偽）→ 可【推給對手】或出牌再驗`;
+          else hintEl.textContent = `💡 目前五五波（${tK}真${fK}偽）→ 建議打《斜光透視》或先推試探`;
+        }
+      }
+    }
     $("vfx-blood").classList.toggle("tainted", STATE.pactsSigned.has("PEEK"));
     updateActionButtons();
     setTimeout(updateLiveCoach, 80);
   }
 
   function updateActionButtons() {
-    const lockedByTut = STATE.tutMode === "hand1";
+    const lockedByTut = STATE.tutMode === "hand1" && STATE.tutStep === 0;
     const active = STATE.phase === "PLAYER_TURN" && !lockedByTut;
     const unlocked = active && STATE.mandatoryUvDone;
     const btnClaim = $("btn-claim"), btnPass = $("btn-pass"), btnBluff = $("btn-bluff"), btnFold = $("btn-fold");
 
     if (!STATE.mandatoryUvDone) {
-      $("btn-claim-main").textContent = "先 UV 驗畫";
-      $("btn-claim-sub").textContent = "點中間拍品畫作";
+      $("btn-claim-main").textContent = "先點畫驗真";
+      $("btn-claim-sub").textContent = "點中間畫作燒 1 印";
       btnClaim.disabled = true;
-      $("btn-pass-main").textContent = "未開盤";
-      $("btn-pass-sub").textContent = "至少燒開 1 印";
+      $("btn-pass-main").textContent = "驗畫後解鎖";
+      $("btn-pass-sub").textContent = "點圓環就能燒開";
       btnPass.disabled = true;
     } else if (STATE.holder === null) {
       $("btn-claim-main").textContent = "搶標押封";
-      $("btn-claim-sub").textContent = `我接標 · 押 ${STATE.wager} 封`;
+      $("btn-claim-sub").textContent = `真畫贏・假畫輸 (押${STATE.wager}封)`;
       btnClaim.disabled = !unlocked;
       $("btn-pass-main").textContent = "推給對手";
-      $("btn-pass-sub").textContent = "逼對方決定接不接";
+      $("btn-pass-sub").textContent = "假畫坑對面・真畫送他";
       btnPass.disabled = !unlocked;
     } else if (STATE.holder === "opp") {
       const canRaise = STATE.wager < 2 && STATE.ap >= 1;
-      $("btn-claim-main").textContent = STATE.wager < 2 ? "加碼搶標" : "已達 2 封上限";
-      $("btn-claim-sub").textContent = STATE.wager < 2 ? "耗 1 蠟燭 · 搶回升 2 封" : "請開牌或打 UNO 迴轉";
+      $("btn-claim-main").textContent = STATE.wager < 2 ? "加碼搶回" : "已達 2 封上限";
+      $("btn-claim-sub").textContent = STATE.wager < 2 ? "覺得是真畫就搶 (耗1燭)" : "請開牌或打 UNO 迴轉";
       btnClaim.disabled = !unlocked || !canRaise;
       $("btn-pass-main").textContent = "落槌開牌";
-      $("btn-pass-sub").textContent = `由對手買單 (${STATE.wager}封)`;
+      $("btn-pass-sub").textContent = `對面買單：假畫你贏 (${STATE.wager}封)`;
       btnPass.disabled = !unlocked;
     } else {
       $("btn-claim-main").textContent = "你已持標";
-      $("btn-claim-sub").textContent = `押 ${STATE.wager} 封等開牌`;
+      $("btn-claim-sub").textContent = `真畫你贏・假畫你輸`;
       btnClaim.disabled = true;
       $("btn-pass-main").textContent = "落槌開牌";
-      $("btn-pass-sub").textContent = `由你驗收 (${STATE.wager}封)`;
+      $("btn-pass-sub").textContent = `由你驗收：真畫你贏 (${STATE.wager}封)`;
       btnPass.disabled = !unlocked;
     }
 
@@ -1820,7 +1854,7 @@
   // ==================== 對手審視、高濃度凝視警報、對局操作 ====================
   function onInspectOpponentProp() {
     if (STATE.phase !== "PLAYER_TURN") return;
-    if (STATE.tutMode === "hand1") { recordWrongTutClick(); return; }
+    if (STATE.tutMode === "hand1" && STATE.tutStep === 0) { recordWrongTutClick(); return; }
     resetIdleTimer();
     const seat = DB.SEATS[STATE.seatIdx];
     if (STATE.inspectedOppThisHand) {
@@ -2231,7 +2265,7 @@
   // ==================== 惡魔契約 & Rickroll ====================
   function openPactModal() {
     if (STATE.phase !== "PLAYER_TURN") return;
-    if (STATE.tutMode === "hand1") { recordWrongTutClick(); return; }
+    if (STATE.tutMode === "hand1" && STATE.tutStep === 0) { recordWrongTutClick(); return; }
     resetIdleTimer();
     unlockMeme(111);
     window.sfx.playGlitch(0.15, 0.22);
@@ -2713,8 +2747,8 @@
         STATE.mandatoryUvDone = true;
         $("uv-modal-charges").textContent = String(chargesLeft);
         $("uv-status").textContent = isTrue
-          ? `燒出【EMET 真理圓印】！（印 ${idx + 1} 為真跡，剩餘 UV 次數：${chargesLeft}）`
-          : `燒出劃死鬼影與【MET 死亡紅印】！（印 ${idx + 1} 為贗品，剩餘 UV 次數：${chargesLeft}）`;
+          ? `✓ 印 ${idx + 1} 是【真跡】！${chargesLeft === 0 ? "（按右上【收燈回桌】即可開始出牌或搶標！）" : `（剩餘 UV 次數：${chargesLeft}）`}`
+          : `✗ 印 ${idx + 1} 是【贗品】！${chargesLeft === 0 ? "（按右上【收燈回桌】可推給對手或打牌坑他！）" : `（剩餘 UV 次數：${chargesLeft}）`}`;
         updateHUD(); renderHand();
       },
       (clueText) => { $("uv-status").textContent = `【斜光彩蛋發現！】${clueText}`; }
@@ -2901,7 +2935,7 @@
     $("akane-wrap").onclick = (e) => {
       if (e.target.closest("#btn-akane-antivirus")) return;
       if (STATE.phase !== "PLAYER_TURN" || DB.SEATS[STATE.seatIdx].isBoss) return;
-      if (STATE.tutMode === "hand1") { recordWrongTutClick(); return; }
+      if (STATE.tutMode === "hand1" && STATE.tutStep === 0) { recordWrongTutClick(); return; }
       triggerExploreItem(DB.ENV_INSPECTS[2]);
     };
     $("btn-akane-antivirus").onclick = (e) => { e.stopPropagation(); triggerAkanePhysicalAntivirus(); };
@@ -2924,11 +2958,13 @@
     // UV modal
     $("lot-thumb-btn").onclick = () => {
       if (STATE.phase !== "PLAYER_TURN") return;
-      if (STATE.tutMode === "hand1" && STATE.tutStep !== 0) { recordWrongTutClick(); return; }
+      if (false) { recordWrongTutClick(); return; }
       resetIdleTimer();
       $("uv-lot-code").textContent = STATE.currentLot.code;
       $("uv-lot-title").textContent = STATE.currentLot.title;
+      uvEmptyWarned = false;
       $("uv-modal-charges").textContent = String(uvTable.chargesLeft);
+      $("uv-status").textContent = uvTable.chargesLeft > 0 ? "💡 直接點擊任一閃爍圓環（或按住拖曳紫光燈）即可燒出真偽！≥3 真為真畫，≤2 真為假畫。" : "UV 紫光電量已用完，可按上方【+1 燒灼】充能，或直接【收燈回桌】出牌！";
       uvTable.setMode("uv");
       $("uv-modal").classList.remove("hidden");
       setCursor("cursor-loupe");
@@ -2948,7 +2984,15 @@
       window.sfx.playCardPlay(); $("uv-status").textContent = `充能完成！剩餘燒灼次數：${uvTable.chargesLeft} 次！`;
       updateHUD();
     };
+    let uvEmptyWarned = false;
     $("btn-close-uv").onclick = () => {
+      if (!STATE.mandatoryUvDone && !uvEmptyWarned) {
+        uvEmptyWarned = true;
+        window.sfx.playBubblePop();
+        $("uv-status").textContent = "⚠️ 還沒驗出印記喔！請直接點擊畫面上任一閃爍的「點此驗真」圓環（再點一次收燈可直接返回）";
+        return;
+      }
+      uvEmptyWarned = false;
       uvTable.setOpen(false); $("uv-modal").classList.add("hidden"); setCursor("cursor-pen");
       setTimeout(updateLiveCoach, 160);
       if (STATE.tutMode === "hand1" && STATE.tutStep === 0 && STATE.mandatoryUvDone) {
@@ -3022,6 +3066,29 @@
         showAkaneBubble("「好喔，大老自己玩，按錯碎封可別哭著找我！」", 5, 3200);
       }
     };
+
+    const btnQuickRule = $("btn-open-quick-rule");
+    if (btnQuickRule) {
+      btnQuickRule.onclick = (e) => {
+        e.stopPropagation();
+        window.sfx.playUiClick();
+        openNewbieRuleModal();
+      };
+    }
+    const btnCloseNewbie = $("btn-close-newbie-rule");
+    if (btnCloseNewbie) {
+      btnCloseNewbie.onclick = () => {
+        window.sfx.playUiClick();
+        const chk = $("chk-newbie-rule-hide");
+        if (chk) {
+          try { localStorage.setItem("MARKUP_V116_HIDE_RULE", chk.checked ? "1" : "0"); } catch (e) {}
+        }
+        $("newbie-rule-modal").classList.add("hidden");
+        setTimeout(updateLiveCoach, 120);
+        resetIdleTimer();
+      };
+    }
+
     $("btn-confirm-cancel").onclick = () => {
       window.sfx.playUiClick();
       STATE.confirmCb = null;

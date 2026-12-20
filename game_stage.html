@@ -159,7 +159,7 @@
           <div class="waiver-sec">
             <div class="waiver-sec-title">二、今晚的三大目標</div>
             <ul class="waiver-goals">
-              <li><strong>活過五席對決</strong>：你的命被切成 <strong>6 枚存在封</strong>。每局①點畫照 <strong>UV 燈</strong>（≥3 真才算真跡）→ ②燒 <strong>3 根蠟燭</strong>出牌 → ③搶標或甩假畫！</li>
+              <li><strong>勝負一句話</strong>：每幅畫藏 <strong>5 枚印記</strong>（≥3 真＝真畫、≤2 真＝假畫）。<strong>真畫自己搶、假畫推給對面</strong>，把對手頭上的紅蠟全打碎就過關！</li>
               <li><strong>撩撥開 IF 線</strong>：打《直球撩撥》＋點【環顧地窖】翻除濕機找物證，疊滿 <strong>3 格心防</strong>即可觸發 8 條分歧結局。</li>
               <li><strong>提防電腦病毒</strong>：0x_NULL 會噴流氓病毒鎖牌，隨時點緋音【🔨 物理防毒】砸爛它！簽滿 2 份契約會變提線社畜！</li>
             </ul>
@@ -383,6 +383,8 @@
           <span class="goal-sep">｜</span>
           <span id="hud-receipt-badge" class="receipt-badge hidden">🧾 2026 咖啡發票</span>
           <span id="hud-emet-balance">EMET 清醒</span>
+          <span class="goal-sep">｜</span>
+          <button id="btn-open-quick-rule" class="quick-rule-pill" type="button" title="隨時重看 10 秒白話玩法說明">？玩法</button>
         </div>
       </div>
 
@@ -585,6 +587,41 @@
   </div>
 
   <!-- ==================== 6. 90 年代手繪流氓電腦病毒彈窗（長腳逃跑 X 鍵 / 勒索鎖牌 / 呼叫緋音物理防毒！） ==================== -->
+
+  <!-- ==================== v11.6 新手 10 秒白話規則卡 ==================== -->
+  <div id="newbie-rule-modal" class="modal hidden">
+    <div class="modal-card newbie-rule-card">
+      <div class="newbie-rule-kicker">GVA-07 · 10 秒看懂怎麼玩</div>
+      <h2 class="newbie-rule-title">只要記住這三步，立刻就能開打！</h2>
+      <div class="newbie-steps-grid">
+        <div class="newbie-step-box">
+          <div class="ns-num">步驟 ①</div>
+          <h4>點畫驗真假</h4>
+          <p>每局先點中央<strong>【拍品畫作】</strong>，直接<strong>點一下閃爍圓環</strong>燒出印記。<br />5 枚印記中 <strong>≥ 3 真＝真畫</strong>，<strong>≤ 2 真＝假畫</strong>。</p>
+        </div>
+        <div class="newbie-step-box is-core">
+          <div class="ns-num">步驟 ② · 核心勝負</div>
+          <h4>真畫搶！假畫推！</h4>
+          <p><strong>覺得是真畫</strong> → 點<strong>【搶標押封】</strong>自己買單，開牌扣對手血！<br /><strong>覺得是假畫</strong> → 點<strong>【推給對手】</strong>或打《UNO 迴轉》，坑對手買單扣血！</p>
+        </div>
+        <div class="newbie-step-box">
+          <div class="ns-num">步驟 ③</div>
+          <h4>善用蠟燭與手牌</h4>
+          <p>打手牌會燒左下<strong>【精力蠟燭】</strong>：可偷看印記、甩鍋或打《直球撩撥》疊滿 3 格心防開隱藏結局！把對面頭上紅蠟全打碎即勝利。</p>
+        </div>
+      </div>
+      <div class="newbie-rule-footer">
+        <label class="newbie-skip-chk">
+          <input id="chk-newbie-rule-hide" type="checkbox" />
+          <span>之後新開輪迴不再自動跳出（隨時可點上方【？玩法】重看）</span>
+        </label>
+        <button id="btn-close-newbie-rule" class="img-btn btn-crimson sm" type="button">
+          <span class="btn-main">懂了！開始對決 ▸</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="virus-popup" class="virus-popup hidden">
     <div class="virus-frame">
       <div class="virus-titlebar">
@@ -652,7 +689,7 @@
         </div>
       </div>
       <div class="uv-canvas-wrap"><canvas id="uv-canvas"></canvas></div>
-      <div id="uv-status" class="uv-status">按住滑鼠左鍵拖曳紫光燈停在圓環上方即可燒出真偽；切換【斜光】可免費尋找畫中隱藏吐槽！</div>
+      <div id="uv-status" class="uv-status">💡 直接點擊畫面上任一閃爍圓環（或按住拖曳紫光燈）即可燒出真偽！5 印中 ≥3 真為真畫，≤2 真為假畫。</div>
     </div>
   </div>
 
