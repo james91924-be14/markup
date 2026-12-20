@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#07090D" />
+  <title>溢價 MARKUP — GVA-07 第七地窖地下藝術拍賣</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="cursor-pen mode-vn">
+
+  <!-- ==================== 0. GVA-07 電影級實繪重型雙開鐵門啟動閘門 ==================== -->
+  <section id="loading-gate-screen" class="screen active">
+    <canvas id="gate-canvas" class="gate-canvas"></canvas>
+    <div class="gate-vignette"></div>
+
+    <!-- 頂部極簡浮雕座標 -->
+    <header class="gate-top-strip">
+      <span class="gate-coord">GENEVA FREEPORT · SUB-LEVEL GVA-07 · 03:33 AM</span>
+      <span id="gate-floor-badge" class="gate-floor-badge">ELEVATOR · B1</span>
+    </header>
+
+    <!-- 居中主視覺：溢價 Logo 坐落於鐵門中央門栓與門把附近，按鈕置於橫槓正下方 -->
+    <div id="gate-center-stage" class="gate-center-stage">
+      <img src="assets/title_logo.png" alt="溢價 MARKUP" class="gate-hero-logo" />
+
+      <div id="gate-loading-bar-wrap" class="gate-loading-bar-wrap">
+        <div class="gate-status-row">
+          <span id="gate-status-text" class="gate-status-text">正在下降至日內瓦自由港 · 地下七層…</span>
+          <strong id="gate-pct" class="gate-pct">0%</strong>
+        </div>
+        <div class="gate-hairline-track">
+          <div id="gate-bar-fill" class="gate-hairline-fill" style="width: 4%"></div>
+        </div>
+        <div id="gate-asset-log" class="gate-asset-log">預載封存畫卷與六首原聲帶緩衝…</div>
+      </div>
+
+      <div id="gate-enter-wrap" class="gate-enter-wrap hidden">
+        <button id="btn-gate-enter" class="img-btn btn-crimson lg gate-enter-btn">
+          <span class="btn-main">推開第七地窖鐵門</span>
+          <span class="btn-sub">解封入場 · 播映開場映像</span>
+        </button>
+        <div class="gate-sub-links">
+          <button id="btn-gate-skip-pv" class="gate-ghost-link" type="button">略過開場映像直接進入大廳</button>
+          <span class="gate-sep">｜</span>
+          <button id="btn-gate-silent" class="gate-ghost-link" type="button">靜音模式進入</button>
+        </div>
+        <label id="gate-autofs-wrap" class="gate-autofs-toggle" title="開啟後，推開鐵門時會自動切換為全螢幕模式">
+          <input id="chk-gate-autofs" type="checkbox" checked />
+          <span>入場自動切換全螢幕（桌機／Android 支援，隨時可退出）</span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 0.5 全螢幕映像放映廳 ==================== -->
+  <section id="pv-cinema-screen" class="screen hidden">
+    <canvas id="pv-canvas" class="pv-canvas"></canvas>
+    <div id="pv-top-bar" class="pv-top-bar">
+      <div class="pv-top-meta">
+        <span id="pv-top-code" class="pv-top-code">OPENING · GVA-07</span>
+        <strong id="pv-top-title" class="pv-top-title">序章映像〈凌晨 03:33 的足跡〉</strong>
+      </div>
+      <button id="btn-pv-skip" class="img-btn btn-stone xs pv-skip-btn"><span class="btn-main">略過映像進入大廳 ▸</span></button>
+    </div>
+    <div id="pv-controls-bar" class="pv-controls-bar">
+      <div id="pv-chapters-row" class="pv-chapters-row"></div>
+      <div class="pv-transport-row">
+        <button id="btn-pv-playpause" class="pv-play-btn" type="button" title="暫停 / 播放 (Space)">⏸</button>
+        <input id="pv-scrubber" class="pv-scrubber" type="range" min="0" max="1000" value="0" />
+        <span id="pv-time-readout" class="pv-time-readout">00:00 / 03:00</span>
+        <button id="btn-pv-lyrics" class="pv-lyrics-btn active" type="button" title="切換中英同步歌詞顯示">歌詞：開</button>
+        <button id="btn-pv-fs" class="pv-lyrics-btn" type="button" title="切換全螢幕 (F)">⛶ 全螢幕</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 1. 標題主頁（Live2D 動態看板娘緋音 ＋ 視差地窖封面！） ==================== -->
+  <section id="title-screen" class="screen hidden">
+    <canvas id="title-live-canvas" class="title-live-canvas"></canvas>
+    <div class="title-vignette"></div>
+
+    <!-- Live2D 看板娘緋音的互動漫畫氣泡 -->
+    <div id="title-akane-bubble" class="title-akane-bubble hidden">
+      <div id="title-akane-bubble-text"></div>
+    </div>
+
+    <!-- 左下角原聲帶迷你控制列（與右下 Live2D 標記對稱，點擊立刻試聽主題曲！） -->
+    <div id="title-ost-pill" class="title-ost-pill">
+      <button id="btn-title-ost-toggle" class="ost-mini-toggle" title="播放 / 靜音原聲帶">🎵</button>
+      <div class="ost-mini-meta">
+        <span id="title-ost-name" class="ost-mini-name">點擊畫面啟用原聲帶 · 01 Zero Three Thirty-Three</span>
+      </div>
+      <input id="title-ost-slider" class="ost-slider" type="range" min="0" max="100" value="48" title="背景音樂音量" />
+    </div>
+
+    <button id="btn-title-fs" class="title-fs-btn" type="button" title="切換全螢幕顯示 (快捷鍵 F)">
+      <span class="fs-ico">⛶</span>
+      <span id="title-fs-label">全螢幕</span>
+    </button>
+
+    <button id="btn-title-auth-seal" class="title-auth-seal" type="button" title="點擊開啟 GVA-07 通行證、音量與進度設定">
+      <span class="seal-stamp-dot">●</span>
+      <span id="title-auth-seal-text">GVA-07 AUTH · 受審人：林硯 · 第 1 次輪迴 · 已驗章</span>
+      <span class="seal-gear">⚙</span>
+    </button>
+
+    <div class="title-content">
+      <div class="title-timestamp">2029.10.31 · 03:33 AM · GENEVA FREEPORT · SUB-LEVEL GVA-07</div>
+      <img id="title-logo-img" src="assets/title_logo.png" alt="溢價 MARKUP" class="title-logo" />
+      <p class="title-sub">
+        三年前你替假畫蓋下的那枚紅印，今晚由地下七層的六枚存在封連本帶利收回。<br />
+        以紫光驗真、以蠟燭燃命、以紅木槌砸碎流氓病毒——在荒誕與越線拉扯裡，活著走出天亮。
+      </p>
+      <div id="title-meta-badge" class="title-loop-badge">異常檔案：0 / 123 ｜ 地窖勳章：0 / 40 ｜ 結局線：0 / 8 ｜ 第 1 次輪迴</div>
+      <div class="title-actions">
+        <button id="btn-start-game" class="img-btn btn-crimson lg">
+          <span class="btn-main">步入第七地窖</span>
+          <span class="btn-sub">翻開入席卷宗 · 押印簽署生死狀</span>
+        </button>
+        <button id="btn-open-memes-title" class="img-btn btn-ivory md">
+          <span class="btn-main">異常檔案錄</span>
+          <span class="btn-sub">123 份異常紀錄 · 40 枚勳章</span>
+        </button>
+        <button id="btn-open-archive-title" class="img-btn btn-stone md">
+          <span class="btn-main">地窖檔案館</span>
+          <span class="btn-sub">映像館 · 設定集 · 原聲帶</span>
+        </button>
+      </div>
+      <div class="title-footer-code">GVA-07 拍賣廳免責條款：本故事純屬虛構，所有登場角色皆已成年；如對 0x_NULL 的自動續訂條款產生不適，請自備紅木槌。</div>
+    </div>
+  </section>
+
+  <!-- ==================== 1.5 地窖手繪皮革卷宗 ＆ 羊皮紙生死狀（零網頁表單感！） ==================== -->
+  <div id="contract-modal" class="modal hidden">
+    <div class="waiver-book-stage">
+      <button id="btn-contract-close" class="img-btn btn-stone xs waiver-close-btn"><span class="btn-main">先退回去 ✕</span></button>
+
+      <div class="waiver-spread">
+        <!-- 左頁：深炭灰檔案紙【入席必讀說明書與今晚目標】 -->
+        <div class="waiver-page-left">
+          <div class="waiver-kicker">GVA-07 · 入席必讀說明書</div>
+          <h2 class="waiver-heading-dark">第七地窖 · 行動指南</h2>
+
+          <div class="waiver-sec">
+            <div class="waiver-sec-title">一、發生了什麼事？</div>
+            <p>
+              <strong>2026 年</strong>，缺錢的你替假畫蓋了真跡章，隔天畫師<strong>白井蒼</strong>人間蒸發。<br />
+              <strong>2029.10.31 03:33</strong>，一封紅蠟黑信把你拖進日內瓦保稅地窖（<code>GVA-07</code>）。過勞 1095 天的拍賣官<strong>緋音</strong>與無良 AI <strong>0x_NULL</strong> 正在等你結帳。
+            </p>
+          </div>
+
+          <div class="waiver-sec">
+            <div class="waiver-sec-title">二、今晚的三大目標</div>
+            <ul class="waiver-goals">
+              <li><strong>活過五席對決</strong>：你的命被切成 <strong>6 枚存在封</strong>。每局①點畫照 <strong>UV 燈</strong>（≥3 真才算真跡）→ ②燒 <strong>3 根蠟燭</strong>出牌 → ③搶標或甩假畫！</li>
+              <li><strong>撩撥開 IF 線</strong>：打《直球撩撥》＋點【環顧地窖】翻除濕機找物證，疊滿 <strong>3 格心防</strong>即可觸發 8 條分歧結局。</li>
+              <li><strong>提防電腦病毒</strong>：0x_NULL 會噴流氓病毒鎖牌，隨時點緋音【🔨 物理防毒】砸爛它！簽滿 2 份契約會變提線社畜！</li>
+            </ul>
+          </div>
+
+          <div class="waiver-foot-note">✦ 所有選項皆不附劇透標記，越敢試探越容易挖出地窖異常檔案（123 份異常＋40 枚勳章）。</div>
+        </div>
+
+        <!-- 右頁：泛黃羊皮紙【受審生死狀 · 手寫鋼筆底線 ＋ 實體紅火漆印章！】 -->
+        <div class="waiver-page-right">
+          <div class="waiver-right-head">
+            <span class="waiver-right-kicker">受審切結書 · 生死狀</span>
+            <span class="waiver-right-sub">點上方釘條套預設，或直接手寫</span>
+          </div>
+
+          <div class="nail-preset-row" id="contract-presets">
+            <button type="button" class="nail-preset-btn active" data-preset="0">共犯林硯</button>
+            <button type="button" class="nail-preset-btn" data-preset="1">0x_DEV</button>
+            <button type="button" class="nail-preset-btn" data-preset="2">摸魚助理</button>
+          </div>
+
+          <div class="ink-form">
+            <label class="ink-field">
+              <span>受審人署名：</span>
+              <input id="contract-name" type="text" maxlength="14" value="林硯" placeholder="寫下你的稱呼" />
+            </label>
+            <label class="ink-field">
+              <span>三年前犯下的罪狀：</span>
+              <textarea id="contract-sin" rows="2" maxlength="90"></textarea>
+            </label>
+            <label class="ink-field">
+              <span>六封碎光前的臨終遺願：</span>
+              <textarea id="contract-wish" rows="2" maxlength="60"></textarea>
+            </label>
+          </div>
+
+          <div class="waiver-diff-row">
+            <button type="button" class="wdiff-btn active" data-lives="6">✓ 標準 · 6 枚存在封</button>
+            <button type="button" class="wdiff-btn" data-lives="4">☠ 煉獄 · 4 枚存在封</button>
+          </div>
+
+          <div id="contract-refuse-msg" class="waiver-refuse-msg hidden"></div>
+
+          <div class="waiver-sign-dock">
+            <div class="waiver-sub-btns">
+              <button id="btn-contract-fast" class="nail-mini-btn" title="略過序章直接坐上第一席牌桌">略過序章開打 ▸</button>
+              <button id="btn-contract-refuse" class="nail-mini-btn refuse-mini">老子拒簽！</button>
+            </div>
+            <!-- 實體紅火漆印章簽署鈕！ -->
+            <button id="btn-contract-sign" class="wax-seal-sign-btn" title="壓下紅蠟簽署生死狀，進入冷開場！">
+              <span class="wax-main">押印簽署</span>
+              <span class="wax-sub">步入地窖</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. 視覺小說冷開場序章（無標籤盲選 ＋ 戲精旁白連環吐槽） ==================== -->
+  <section id="prologue-screen" class="screen hidden">
+    <div class="cutscene-bg-wrap">
+      <img id="pro-img" class="cutscene-img" src="assets/cg_prologue_room.jpg" alt="序章場景" />
+      <img id="pro-glitch-img" class="cutscene-img glitch-overlay hidden" src="" alt="" />
+      <div class="cutscene-vignette"></div>
+    </div>
+
+    <div class="cutscene-bars-top">
+      <div id="pro-progress" class="cutscene-progress">PROLOGUE 1 / 3</div>
+      <div class="pro-top-controls">
+        <label class="pro-name-inline">受審人：<input id="pro-player-name" type="text" maxlength="12" value="林硯" placeholder="林硯" /></label>
+        <select id="pro-diff-select" class="pro-diff-select" title="選擇難度">
+          <option value="6">標準 · 6 枚存在封</option>
+          <option value="4">煉獄 · 4 枚存在封</option>
+        </select>
+        <button id="btn-skip-prologue" class="img-btn btn-stone xs"><span class="btn-main">直接入席 ▸▸</span></button>
+      </div>
+    </div>
+
+    <!-- 右側懸浮無標籤選項 -->
+    <div id="pro-choices" class="side-choices hidden"></div>
+
+    <!-- 底部寬敞視覺小說對話框 -->
+    <div id="pro-dialogue-box" class="vn-bottom-box" title="點擊或按空白鍵繼續">
+      <div class="vn-meta-row">
+        <span id="pro-kicker" class="cutscene-kicker"></span>
+        <span id="pro-next-hint" class="cutscene-next-hint">點擊或按空白鍵繼續 ▾</span>
+      </div>
+      <div id="pro-speaker" class="vn-speaker">旁白</div>
+      <p id="pro-text" class="vn-text"></p>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 48 秒超速通假結局片尾名單（被緋音一槌砸爛！） ==================== -->
+  <section id="fake-credits-screen" class="screen hidden">
+    <div class="fake-credits-roll">
+      <div class="fc-kicker">SPEEDRUN CLEAR · 00:48.03 · TO BE CONTINUED...</div>
+      <h1>溢價 MARKUP</h1>
+      <p class="fc-sub">—— 你果斷拒絕了陰間加班，回家尻完睡大頭覺了 ——</p>
+      <div class="fc-list">
+        <div><strong>第七地窖管理部</strong>：核准本次凌晨 03:33 非法拍賣的幕後黑手</div>
+        <div><strong>美術總監</strong>：已經升天的肝臟君</div>
+        <div><strong>道德底線</strong>：查無此檔案 (404 Not Found)</div>
+        <div><strong>特別鳴謝</strong>：i 珍食六五折便當 ＆ 十四指蝦子耶穌廚師</div>
+      </div>
+    </div>
+    <img id="fc-shatter" class="vfx-layer" src="assets/vfx_shatter.png" alt="" />
+    <div id="fc-smash-box" class="fc-smash-box hidden">
+      <img src="assets/prop_gavel.png" alt="紅木槌" class="fc-gavel-img" />
+      <h2>「演完了沒！？門是單向鎖，筆拿好給我回來重簽！<span class="kaomoji">(╬ﾟдﾟ)</span>」</h2>
+      <p>拍賣官緋音單手把你從地上拎回椅子上。</p>
+      <button id="btn-fc-back" class="img-btn btn-crimson sm"><span class="btn-main">乖乖回去簽名</span></button>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 幕間電影分鏡過場（含第四席兩罐熱咖啡 深夜越線 心動選擇！） ==================== -->
+  <section id="cutscene-screen" class="screen hidden">
+    <div class="cutscene-bg-wrap">
+      <img id="cutscene-img" class="cutscene-img" src="" alt="幕間過場" />
+      <div class="cutscene-vignette"></div>
+    </div>
+    <div class="cutscene-bars-top">
+      <div id="cutscene-progress" class="cutscene-progress">INTERMISSION 1 / 1</div>
+      <button id="btn-skip-cutscene" class="img-btn btn-stone xs"><span class="btn-main">跳過 ▸▸</span></button>
+    </div>
+    <!-- 第四席熱咖啡幕間專屬右側互動選項 -->
+    <div id="cutscene-choices" class="side-choices hidden"></div>
+    <div class="vn-bottom-box">
+      <div class="vn-meta-row">
+        <span id="cutscene-kicker" class="cutscene-kicker"></span>
+        <span id="cutscene-next-hint" class="cutscene-next-hint">點擊畫面或按空白鍵繼續 ▾</span>
+      </div>
+      <h2 id="cutscene-title" class="cutscene-title"></h2>
+      <p id="cutscene-text" class="vn-text"></p>
+      <p id="cutscene-sub" class="cutscene-sub"></p>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 審判主舞台（地窖手繪 UI × 主動緋音 × 病毒實戰） ==================== -->
+  <section id="battle-screen" class="screen hidden">
+    <div id="camera-stage" class="camera-stage">
+      <canvas id="vault-canvas"></canvas>
+
+      <!-- 常駐左側：主動搶戲的社畜緋音（含主動氣泡 ＋ 病毒出現時發光的「卍解物理防毒」按鈕！） -->
+      <div id="akane-wrap" class="akane-wrap" title="點擊緋音吐槽或求助">
+        <div id="akane-bubble" class="akane-bubble hidden">
+          <div id="akane-bubble-text"></div>
+        </div>
+        <button id="btn-akane-antivirus" class="img-btn btn-crimson sm akane-antivirus-btn hidden">
+          <span class="btn-main">🔨 卍解・物理防毒</span>
+          <span class="btn-sub">砸爛電腦清除所有病毒</span>
+        </button>
+        <canvas id="akane-canvas" width="480" height="480"></canvas>
+        <div class="actor-badge akane-badge">拍賣官 · 緋音（點我吐槽）</div>
+      </div>
+
+      <!-- 中央：對手（含免費審視道具 ＋ 連點胸口/領口觸發「高濃度凝視警報」熱區！） -->
+      <div id="opp-wrap" class="opp-wrap" title="對決中點擊對手可免費審視破綻">
+        <canvas id="opp-canvas" width="560" height="560"></canvas>
+        <div id="opp-gaze-zone" class="opp-gaze-zone" title="仔細端詳對手的衣領與裝飾……"></div>
+        <div id="opp-inspect-badge" class="actor-badge opp-badge">點擊審視道具破綻</div>
+      </div>
+    </div>
+
+    <!-- 飛過螢幕的機密卷宗紙飛機 -->
+    <img id="flying-airplane" class="flying-airplane hidden" src="assets/prop_airplane.png" alt="卷宗紙飛機" />
+    <!-- 物理防毒大印章特效 -->
+    <img id="virus-smash-fx" class="virus-smash-fx hidden" src="assets/virus_smash.png" alt="物理防毒暴擊" />
+
+    <!-- VFX 覆蓋層 -->
+    <img id="vfx-blood" class="vfx-layer" src="assets/vfx_blood_strings.png" alt="" />
+    <img id="vfx-speed" class="vfx-layer" src="assets/vfx_speedlines.png" alt="" />
+    <img id="vfx-shatter" class="vfx-layer" src="assets/vfx_shatter.png" alt="" />
+    <div id="impact-word-wrap" class="impact-word-wrap hidden">
+      <img id="impact-word-img" src="" alt="" />
+    </div>
+
+    <!-- 2.35:1 電影黑邊 -->
+    <div id="cinema-bar-top" class="cinema-bar top"></div>
+    <div id="cinema-bar-bot" class="cinema-bar bot"></div>
+
+    <!-- 寶具 / 迷因 16:9 特寫切入 -->
+    <div id="skill-cutin" class="skill-cutin hidden">
+      <img id="skill-cutin-img" src="" alt="" />
+      <div class="skill-cutin-vignette"></div>
+      <div class="skill-cutin-banner">
+        <div id="skill-cutin-kicker" class="skill-cutin-kicker"></div>
+        <div id="skill-cutin-title" class="skill-cutin-title"></div>
+      </div>
+    </div>
+
+    <!-- 頂部放大清晰 HUD -->
+    <header id="top-hud" class="top-hud">
+      <div class="hud-left">
+        <div class="seat-meta">
+          <span id="hud-seat-num" class="seat-num">第一席</span>
+          <span class="seat-clock">03:33</span>
+          <span id="hud-ally-badge" class="ally-badge hidden">★ 歪尺同盟支援中</span>
+        </div>
+        <div class="opp-name-row">
+          <span id="hud-opp-name" class="opp-name">小夏</span>
+          <span id="hud-opp-role" class="opp-role-tag">耳機沒插線的社恐歌手</span>
+        </div>
+        <div class="mind-row">
+          <span class="mind-label">心防裂痕：</span>
+          <div class="mind-pips">
+            <span class="mind-pip" id="mpip-0"></span>
+            <span class="mind-pip" id="mpip-1"></span>
+            <span class="mind-pip" id="mpip-2"></span>
+          </div>
+          <button id="btn-trigger-if" class="img-btn btn-crimson xs if-unlock-btn hidden">
+            <span class="btn-main">★ 觸發隱藏 IF 線</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div id="opp-wax-row" class="wax-row"></div>
+        <div class="goal-strip">
+          <span id="hud-goal-phase" class="goal-phase">劇情對峙中</span>
+          <span class="goal-sep">｜</span>
+          <span id="hud-receipt-badge" class="receipt-badge hidden">🧾 2026 咖啡發票</span>
+          <span id="hud-emet-balance">EMET 清醒</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-hud-coach" class="corner-icon-btn" title="切換新人入席指引與黑手套指路手">
+          <img src="assets/ui_pointer_hand.png" alt="入席指引" />
+          <span id="coach-toggle-lbl">指引開</span>
+        </button>
+        <button id="btn-hud-memes" class="corner-icon-btn" title="GVA-07 異常檔案錄">
+          <img src="assets/ach_rollsafe.png" alt="異常檔案" />
+          <span id="hud-meme-cnt">0/123</span>
+        </button>
+        <button id="btn-hud-ach" class="corner-icon-btn" title="40 枚地窖勳章牆">
+          <img src="assets/ach_trash.png" alt="成就" />
+          <span id="hud-ach-cnt">0/40</span>
+        </button>
+        <button id="btn-hud-timeline" class="corner-icon-btn" title="地窖檔案館與 8 條結局線">
+          <img src="assets/icon_book.png" alt="檔案館" />
+          <span>檔案館</span>
+        </button>
+        <button id="btn-hud-mute" class="corner-icon-btn" title="音效開關">
+          <img src="assets/icon_audio.png" alt="音效" />
+          <span id="mute-label">音效</span>
+        </button>
+        <button id="btn-hud-fs" class="corner-icon-btn" title="切換全螢幕 (快捷鍵 F)">
+          <span class="hud-fs-glyph" id="hud-fs-glyph" aria-hidden="true">⛶</span>
+          <span id="hud-fs-label">全螢幕</span>
+        </button>
+        <button id="btn-hud-exit" class="corner-icon-btn" title="回標題">
+          <img src="assets/icon_door.png" alt="主頁" />
+          <span>主頁</span>
+        </button>
+      </div>
+    </header>
+    <!-- 懸浮獨立混音調音台（獨立調整 BGM 音樂與 SFX 音效音量＋靜音） -->
+    <div id="audio-mixer-pop" class="audio-mixer-pop hidden">
+      <div class="mixer-head">
+        <span>🎵 音訊混音台</span>
+        <button id="btn-mixer-mute" class="mixer-mute-btn">靜音</button>
+      </div>
+      <div id="mixer-track-now" class="mixer-track-now">現正播放：01 Zero Three Thirty-Three</div>
+      <label class="mixer-row">
+        <span>背景音樂 (BGM)</span>
+        <input id="hud-bgm-slider" class="ost-slider" type="range" min="0" max="100" value="48" />
+        <strong id="hud-bgm-val">48%</strong>
+      </label>
+      <label class="mixer-row">
+        <span>互動音效 (SFX)</span>
+        <input id="hud-sfx-slider" class="ost-slider" type="range" min="0" max="100" value="88" />
+        <strong id="hud-sfx-val">88%</strong>
+      </label>
+      <div class="mixer-note">✦ 觸發特殊事件音效時會自動壓低背景音樂。</div>
+    </div>
+
+
+    <!-- ==================== 每局必跳・把玩家當笨蛋的入席指引橫幅（附跳過按鈕＋藏成就！） ==================== -->
+    <div id="tut-banner" class="tut-banner hidden">
+      <div class="tut-left">
+        <div id="tut-title" class="tut-title">入席指引 1/4</div>
+        <div id="tut-text" class="tut-text"></div>
+      </div>
+      <div class="tut-actions">
+        <button id="btn-tut-next" class="img-btn btn-ivory xs hidden"><span class="btn-main">懂了，下一步 ▸</span></button>
+        <button id="btn-tut-skip" class="img-btn btn-stone xs"><span class="btn-main">跳過教學 ✕</span></button>
+      </div>
+    </div>
+
+    <!-- 右側懸浮「無標籤」劇情選項 -->
+    <div id="vn-choices" class="side-choices hidden"></div>
+
+    <!-- 對話框（劇情模式寬大置底 / 對決模式懸於牌桌上方） -->
+    <div id="dialogue-layer" class="dialogue-layer">
+      <div id="dialogue-box" class="dialogue-box" title="點擊對話框或按空白鍵繼續">
+        <div id="speaker-name" class="speaker-name">拍賣官 · 緋音</div>
+        <div id="dialogue-text" class="dialogue-text"></div>
+        <div class="dialogue-foot">
+          <span id="dialogue-sub" class="dialogue-sub"></span>
+          <span id="dialogue-next-arrow" class="dialogue-next-arrow hidden">點擊繼續 ▾</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 底部 地窖手繪放大版對決牌桌（手繪蠟燭 AP ＋ 鉚釘探索鐵牌 ＋ 超大 3 張卡！） ==================== -->
+    <footer id="table-dock" class="table-dock">
+      <!-- 左欄：0x_NULL 畫框 ＋ 3 根手繪精力蠟燭 ＋ 手繪鉚釘放大鏡探索鐵牌 -->
+      <div class="dock-left">
+        <button id="btn-demon-frame" class="demon-frame-btn" title="0x_NULL 尊榮商城（隨時發射病毒！）">
+          <canvas id="desk-wave-canvas" width="90" height="90"></canvas>
+          <img src="assets/frame_demon.png" alt="故障畫框" class="frame-overlay" />
+          <span class="demon-tag">0x_NULL</span>
+        </button>
+
+        <div id="ap-candle-panel" class="ap-candle-panel">
+          <div class="ap-header">
+            <span>精力蠟燭</span>
+            <strong id="ap-count-txt" class="ap-num">3 / 3</strong>
+          </div>
+          <div id="ap-candles-row" class="ap-candles-row"></div>
+          <button id="btn-open-explore" class="hand-plaque-btn explore-plaque" title="翻找地窖裡 7 個可疑角落（不耗精力！）">
+            <span class="plaque-txt">環顧地窖</span>
+            <span id="explore-dot" class="explore-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中欄：上排(放大拍品＋5印條＋押封鐵盤) ＋ 下排(3張超大 232px 策略卡，含勒索紅鎖層！) -->
+      <div class="dock-center">
+        <div class="center-top-strip">
+          <div id="lot-thumb-btn" class="lot-thumb-btn" title="點擊開啟 5 印雙模式 UV 驗畫台">
+            <img id="lot-thumb-img" src="assets/art_01.jpg" alt="拍品" />
+            <div class="lot-thumb-tag" id="lot-uv-hint">必先點此驗畫</div>
+          </div>
+
+          <div class="lot-info-mid">
+            <div class="lot-title-row">
+              <span id="lot-title" class="lot-title">《末班月台的橘色雨衣》</span>
+              <span id="uv-charge-lbl" class="uv-badge">UV:1</span>
+            </div>
+            <div id="seal-slots" class="seal-slots">
+              <span class="seal-pill" id="seal-pill-0">1?</span>
+              <span class="seal-pill" id="seal-pill-1">2?</span>
+              <span class="seal-pill" id="seal-pill-2">3?</span>
+              <span class="seal-pill" id="seal-pill-3">4?</span>
+              <span class="seal-pill" id="seal-pill-4">5?</span>
+            </div>
+            <div id="lot-odd-hint" class="lot-odd-hint">5 印中 ≥3 真為真跡 · 單局最多碎 2 封</div>
+          </div>
+
+          <div class="tray-compact">
+            <div class="tray-visual">
+              <img src="assets/prop_tray.png" alt="押封鐵盤" class="tray-img" />
+              <div id="tray-wax-wrap" class="tray-wax-wrap"></div>
+            </div>
+            <div id="tray-holder-label" class="power-readout">無人持標 · 押 1 封</div>
+          </div>
+        </div>
+
+        <div id="hand-cards-row" class="hand-cards-row"></div>
+      </div>
+
+      <!-- 右欄：主角存在封 ＋ 放大 2×2 手繪操作鐵牌 -->
+      <div class="dock-right">
+        <div class="player-status-card">
+          <div class="player-top-line">
+            <span id="player-wax-name" class="player-name-txt">林硯</span>
+            <span id="next-seal-loss" class="next-seal-txt">下封：社會名譽</span>
+          </div>
+          <div id="player-wax-row" class="wax-row xs"></div>
+        </div>
+
+        <div class="action-grid-2x2">
+          <button id="btn-claim" class="img-btn btn-crimson grid-btn">
+            <span class="btn-main" id="btn-claim-main">搶標押封</span>
+            <span class="btn-sub" id="btn-claim-sub">先驗畫解鎖</span>
+          </button>
+          <button id="btn-pass" class="img-btn btn-ivory grid-btn">
+            <span class="btn-main" id="btn-pass-main">推給對手</span>
+            <span class="btn-sub" id="btn-pass-sub">逼對方表態</span>
+          </button>
+          <button id="btn-bluff" class="img-btn btn-stone grid-btn">
+            <span class="btn-main">拍桌詐唬</span>
+            <span class="btn-sub" id="btn-bluff-sub">耗 1 蠟燭 · 剩2次</span>
+          </button>
+          <button id="btn-fold" class="img-btn btn-stone grid-btn">
+            <span class="btn-main">割肉退局</span>
+            <span class="btn-sub" id="btn-fold-sub">斷 1 封換畫</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+    <!-- 高頻率全程入席指引：動態黑手套指路手（自動指向你下一步該點的地方！） -->
+    <div id="coach-pointer" class="coach-pointer hidden">
+      <img src="assets/ui_pointer_hand.png" alt="指路手" class="coach-hand-img" />
+      <span id="coach-pointer-txt" class="coach-pointer-txt">點這張拍品照 UV 燈！</span>
+    </div>
+
+    <!-- 病毒「假強控電腦」戲劇演出層（完全不阻擋真實滑鼠！） -->
+    <div id="virus-hijack-bar" class="virus-hijack-bar hidden">
+      <img src="assets/ui_skull_stamp.png" alt="警戒章" />
+      <span id="virus-hijack-txt">⚠️ 0x_NULL 正在假裝接管您的游標 · D 槽《期末報告》同步進度 34%…（快呼叫緋音物理防毒！）</span>
+    </div>
+    <img id="virus-fake-cursor" class="virus-fake-cursor hidden" src="assets/cursor_hand.png" alt="" />
+
+  <!-- ==================== 5.5 骷髏紅章防手殘二次確認視窗 ==================== -->
+  <div id="confirm-modal" class="modal hidden">
+    <div class="confirm-stamp-box">
+      <img src="assets/ui_skull_stamp.png" alt="骷髏警戒章" class="confirm-stamp-frame" />
+      <div class="confirm-inner">
+        <div class="confirm-kicker">緋音緊急攔截 · 防手殘確認</div>
+        <h3 id="confirm-title">你還有精力蠟燭沒燒耶！</h3>
+        <p id="confirm-desc"></p>
+        <div class="confirm-actions">
+          <button id="btn-confirm-cancel" class="img-btn btn-ivory sm"><span class="btn-main">先回去出牌</span></button>
+          <button id="btn-confirm-ok" class="img-btn btn-crimson sm"><span class="btn-main">老子頭鐵直接上</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 6. 90 年代手繪流氓電腦病毒彈窗（長腳逃跑 X 鍵 / 勒索鎖牌 / 呼叫緋音物理防毒！） ==================== -->
+  <div id="virus-popup" class="virus-popup hidden">
+    <div class="virus-frame">
+      <div class="virus-titlebar">
+        <span id="virus-title-txt">⚠️ 0x_NULL.exe</span>
+        <button id="btn-virus-x" class="virus-x-btn" title="關閉視窗">✕</button>
+      </div>
+      <div class="virus-body">
+        <div class="virus-icon-col">
+          <img id="virus-icon-img" src="assets/virus_shield.png" alt="病毒圖示" />
+        </div>
+        <div class="virus-content-col">
+          <h4 id="virus-headline"></h4>
+          <p id="virus-text"></p>
+          <div id="virus-update-bar" class="virus-update-bar hidden">
+            <div class="vbar-track"><div id="vbar-fill" class="vbar-fill"></div></div>
+            <span id="vbar-pct">99%（已拍打 0 / 5 次）</span>
+          </div>
+          <div id="virus-btn-row" class="virus-btn-row"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  
+  <!-- 落點二：90 年代病毒騎臉迷你腦腐小窗（0x_NULL 腦腐頻道 · LIVE，純新增不遮擋主視窗與手牌） -->
+  <div id="virus-dance-pip" class="virus-dance-pip hidden" aria-live="polite">
+    <div class="vpip-bar">
+      <span class="vpip-dot"></span>
+      <span class="vpip-title">0x_NULL 腦腐頻道 · LIVE</span>
+      <button id="btn-vpip-close" class="vpip-close" type="button" title="暫時收起迷你視窗">✕</button>
+    </div>
+    <div class="vpip-screen">
+      <canvas id="virus-dance-canvas" width="320" height="180"></canvas>
+    </div>
+    <div class="vpip-ticker">♪ Endless Scroll · 訊號劫持中</div>
+  </div>
+
+  <!-- ==================== 7. 環顧地窖探索抽屜（7 大可疑彩蛋點！） ==================== -->
+  <div id="explore-modal" class="modal hidden">
+    <div class="explore-window">
+      <div class="pact-top">
+        <div>
+          <div class="pact-kicker">FREE EXPLORATION · 不耗精力蠟燭 · 翻找 7 處可疑角落</div>
+          <h3>環顧第七地窖——你想去摸哪個可疑的東西？</h3>
+        </div>
+        <button id="btn-close-explore" class="img-btn btn-stone xs"><span class="btn-main">回牌桌</span></button>
+      </div>
+      <div id="explore-grid" class="explore-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 8. 5印雙模式 UV 鑑識台 ==================== -->
+  <div id="uv-modal" class="modal hidden">
+    <div class="uv-window">
+      <div class="uv-top">
+        <div>
+          <span id="uv-lot-code" class="uv-code">LOT-01</span>
+          <h3 id="uv-lot-title">《末班月台的橘色雨衣》</h3>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="btn-uv-mode-oblique" class="img-btn btn-stone xs"><span class="btn-main">斜光（免費）</span></button>
+          <button id="btn-uv-mode-purple" class="img-btn btn-crimson xs"><span class="btn-main">UV 燒灼 (<span id="uv-modal-charges">1</span>)</span></button>
+          <button id="btn-uv-buy-charge" class="img-btn btn-ivory xs"><span class="btn-main">+1 燒灼 (1蠟燭)</span></button>
+          <button id="btn-close-uv" class="img-btn btn-stone xs"><span class="btn-main">收燈回桌</span></button>
+        </div>
+      </div>
+      <div class="uv-canvas-wrap"><canvas id="uv-canvas"></canvas></div>
+      <div id="uv-status" class="uv-status">按住滑鼠左鍵拖曳紫光燈停在圓環上方即可燒出真偽；切換【斜光】可免費尋找畫中隱藏吐槽！</div>
+    </div>
+  </div>
+
+  <!-- ==================== 9. 5印開牌劇場 ==================== -->
+  <div id="reveal-modal" class="modal hidden">
+    <div class="reveal-stage">
+      <div id="reveal-header" class="reveal-header">落槌開牌</div>
+      <div class="reveal-art-wrap">
+        <img id="reveal-art-img" src="assets/art_01.jpg" alt="開牌畫作" />
+        <img id="reveal-stamp-img" class="reveal-stamp hidden" src="" alt="" />
+      </div>
+      <div class="reveal-cards five-cards">
+        <div class="tarot-card" id="tarot-0"><img src="assets/card_back.png" alt="印1" /></div>
+        <div class="tarot-card" id="tarot-1"><img src="assets/card_back.png" alt="印2" /></div>
+        <div class="tarot-card" id="tarot-2"><img src="assets/card_back.png" alt="印3" /></div>
+        <div class="tarot-card" id="tarot-3"><img src="assets/card_back.png" alt="印4" /></div>
+        <div class="tarot-card" id="tarot-4"><img src="assets/card_back.png" alt="印5" /></div>
+      </div>
+      <h2 id="reveal-verdict" class="reveal-verdict">五枚印記顯影中……</h2>
+      <p id="reveal-detail" class="reveal-detail"></p>
+      <div id="reveal-bonus-tags" class="reveal-bonus-tags"></div>
+      <button id="btn-reveal-continue" class="img-btn btn-crimson sm hidden">
+        <span class="btn-main" id="btn-reveal-continue-text">回到審判桌</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 10. 0x_NULL 惡魔契約視窗（使用手繪暗紅病毒金屬牌！） ==================== -->
+  <div id="pact-modal" class="modal hidden">
+    <div class="pact-window">
+      <div class="pact-top">
+        <div>
+          <div class="pact-kicker">0x_NULL 尊榮商城 · 簽滿 2 份契約即觸發自動續訂（MET 結局）</div>
+          <h3>桌角故障畫框 · 會員專屬外掛服務</h3>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button id="btn-rickroll-cheat" class="hand-plaque-btn malware-plaque">
+            <span class="plaque-txt">⚡ 免費外掛.exe</span>
+          </button>
+          <button id="btn-close-pact" class="img-btn btn-stone xs"><span class="btn-main">拒聽推銷</span></button>
+        </div>
+      </div>
+      <div id="pact-grid" class="pact-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 11. 汗流浹背雙紅鈕（Two Red Buttons） ==================== -->
+  <div id="buttons-modal" class="modal hidden">
+    <div class="buttons-dilemma-window">
+      <img src="assets/cg_meme_buttons.jpg" alt="汗流浹背雙紅鈕" class="buttons-cg" />
+      <div class="buttons-overlay">
+        <div class="buttons-kicker">0x_NULL 絕境強制彈窗 · 存在封危急</div>
+        <h2>「只剩最後幾塊人生了，手不要抖，選一顆按下去吧！」</h2>
+        <div class="buttons-choice-row">
+          <button id="btn-dilemma-left" class="img-btn btn-crimson md">
+            <span class="btn-main">🔴 同意自動續訂</span>
+            <span class="btn-sub">回 +2 存在封 &amp; 蠟燭全滿（烙印 +1）</span>
+          </button>
+          <button id="btn-dilemma-right" class="img-btn btn-ivory md">
+            <span class="btn-main">🔴 但是我拒絕！</span>
+            <span class="btn-sub">守住意志 · 抽 1 牌 &amp; 獲得免碎盾一次</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 12. 16:9 迷因神圖 / 物理防毒 / 顏藝彈窗 ==================== -->
+  <div id="meme-cg-modal" class="modal hidden">
+    <div class="meme-cg-box">
+      <img id="meme-cg-img" src="" alt="迷因瞬間" />
+      <div id="meme-cg-caption" class="meme-cg-caption"></div>
+      <button id="btn-close-meme-cg" class="img-btn btn-crimson sm"><span class="btn-main">笑完了，繼續 ▸</span></button>
+    </div>
+  </div>
+
+  <!-- ==================== 13. 假 Windows 藍屏當機（BSOD） ==================== -->
+  <div id="bsod-overlay" class="bsod-overlay hidden">
+    <div class="bsod-inner">
+      <div class="bsod-face">:(</div>
+      <h2 id="bsod-msg">您的反派 AI《0x_NULL》遇到過於抽象的人類發言，必須重新啟動。</h2>
+      <p id="bsod-sub">錯誤代碼：CRITICAL_MEME_OVERFLOW (0x00000500)</p>
+      <div class="bsod-progress">完成度 99%（永遠卡在這裡）</div>
+      <button id="btn-close-bsod" class="bsod-btn">點擊強制重啟反派 AI</button>
+    </div>
+  </div>
+
+  <!-- ==================== 14. 過關戰利品三選一 ==================== -->
+  <div id="loot-modal" class="modal hidden">
+    <div class="loot-window">
+      <div class="loot-kicker">SEAT CLEARED · 過關獎勵三選一</div>
+      <h2 id="loot-title">緋音推來三份戰利品——擇一帶進下一席</h2>
+      <div id="loot-grid" class="loot-grid"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 15. 地窖檔案館（123梗全圖鑑 / 40成就牆 / 8世界線 / 88幀角色 / 26張CG / 物證） ==================== -->
+  <div id="archive-modal" class="modal hidden">
+    <div class="archive-window">
+      <div class="archive-top">
+        <h3>GVA-07 第七地窖檔案館 · 封存卷宗與典藏室</h3>
+        <button id="btn-close-archive" class="img-btn btn-stone xs"><span class="btn-main">關閉</span></button>
+      </div>
+      <div class="archive-tabs" id="archive-tabs">
+        <button class="arch-tab active" data-tab="memes">異常檔案（123）</button>
+        <button class="arch-tab" data-tab="ach">地窖勳章（40）</button>
+        <button class="arch-tab" data-tab="timeline">8 條結局線</button>
+        <button class="arch-tab" data-tab="chars">今夜五席檔案</button>
+        <button class="arch-tab" data-tab="cgs">劇情畫廊（26 幅）</button>
+        <button class="arch-tab" data-tab="items">物證與道歉稿</button>
+        <button class="arch-tab" data-tab="dlc">封存設定集（十三席）</button>
+        <button class="arch-tab" data-tab="ost">映像與原聲帶</button>
+        <button class="arch-tab" data-tab="tearoom">地窖茶水間</button>
+      </div>
+      <div id="archive-body" class="archive-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== 16. 終局全螢幕結局 ==================== -->
+  <section id="ending-screen" class="screen hidden">
+    <img id="ending-cg-img" class="ending-cg" src="assets/ending_true.jpg" alt="結局 CG" />
+    <div class="ending-vignette"></div>
+    <div class="ending-panel">
+      <div id="ending-tag" class="ending-tag">TRUE END</div>
+      <h1 id="ending-title" class="ending-title">打卡下班・無糖拿鐵約定</h1>
+      <p id="ending-desc" class="ending-desc"></p>
+      <div id="ending-ledger" class="ending-ledger"></div>
+      <div class="ending-actions">
+        <button id="btn-replay" class="img-btn btn-crimson md"><span class="btn-main">開啟下一輪（補完 123 份異常檔案）</span></button>
+        <button id="btn-ending-memes" class="img-btn btn-ivory sm"><span class="btn-main">檢視異常檔案錄</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Steam 風格手繪成就彈窗（右上） -->
+  <div id="ach-toast" class="ach-toast hidden">
+    <img id="ach-toast-icon" src="assets/ach_trash.png" alt="成就徽章" />
+    <div class="ach-toast-body">
+      <div class="ach-toast-kicker">★ 地窖勳章解鎖</div>
+      <div id="ach-toast-title" class="ach-toast-title"></div>
+      <div id="ach-toast-desc" class="ach-toast-desc"></div>
+    </div>
+  </div>
+
+  <!-- 輕量 123 梗收錄提示（左上偏下，絕不打擾遊戲！） -->
+  <div id="meme-toast" class="meme-toast hidden">
+    <span class="meme-toast-num" id="meme-toast-num">#001</span>
+    <span class="meme-toast-name" id="meme-toast-name"></span>
+  </div>
+
+
+  <!-- ==================== 17. GVA-07 通行證、混音與選填外部算力設定視窗 ==================== -->
+  <div id="vault-settings-modal" class="modal hidden">
+    <div class="modal-card settings-card">
+      <div class="modal-head">
+        <div>
+          <div class="waiver-kicker">GVA-07 ACCESS PASS · SYSTEM & COMPUTE LINK</div>
+          <h3>受審人通行證與系統設定</h3>
+        </div>
+        <button id="btn-close-settings" class="img-btn btn-stone xs"><span class="btn-main">關閉 ✕</span></button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-block">
+          <div class="settings-block-title">一、受審人帳號（顯示於封面防偽封條）</div>
+          <div class="settings-inline">
+            <input id="settings-player-name" type="text" maxlength="16" placeholder="輸入你的受審人代號（預設：林硯）" />
+            <button id="btn-save-player-name" class="img-btn btn-ivory xs"><span class="btn-main">更新封條</span></button>
+          </div>
+        </div>
+        <div class="settings-block">
+          <div class="settings-block-title">二、音訊混音音量</div>
+          <label class="mixer-row">
+            <span>背景音樂 (BGM)</span>
+            <input id="set-bgm-slider" class="ost-slider" type="range" min="0" max="100" value="48" />
+            <strong id="set-bgm-val">48%</strong>
+          </label>
+          <label class="mixer-row" style="margin-top:6px">
+            <span>互動音效 (SFX)</span>
+            <input id="set-sfx-slider" class="ost-slider" type="range" min="0" max="100" value="88" />
+            <strong id="set-sfx-val">88%</strong>
+          </label>
+        </div>
+        <div class="settings-block">
+          <div class="settings-block-title">三、顯示與全螢幕設定（桌機 ＆ 手機）</div>
+          <p id="settings-fs-hint" class="settings-hint">
+            本作支援桌機寬螢幕與手機直／橫向自適應版面。您可隨時點此或按鍵盤 <code>F</code> 切換全螢幕。
+          </p>
+          <div class="settings-btn-row" style="align-items:center">
+            <button id="btn-settings-fs-toggle" class="img-btn btn-crimson xs"><span class="btn-main" id="settings-fs-btn-txt">⛶ 進入全螢幕</span></button>
+            <button id="btn-settings-autofs" class="img-btn btn-ivory xs"><span class="btn-main" id="settings-autofs-txt">入場自動全螢幕：開</span></button>
+          </div>
+        </div>
+        <div class="settings-block">
+          <div class="settings-block-title">四、🔌 選填對話連線（Gemini API Key）</div>
+          <p class="settings-hint">
+            完全選填，不填可 100% 離線暢玩主線。若填入個人 Gemini API Key（僅安全儲存於本機瀏覽器 <code>localStorage</code>，不會外傳），將解鎖：① 檔案館【地窖茶水間】與 14 位角色自由對聊；② 簽署生死狀入席時由緋音針對你手寫的罪狀與遺願即時毒舌吐槽。
+          </p>
+          <div class="settings-inline">
+            <input id="settings-api-key" type="password" autocomplete="off" placeholder="貼上 AIza... 開頭的 Gemini API Key（選填）" />
+            <select id="settings-api-model" class="settings-select">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（推薦）</option>
+              <option value="gemini-2.0-flash">gemini-2.0-flash（備援）</option>
+            </select>
+          </div>
+          <div class="settings-btn-row">
+            <button id="btn-save-ai-key" class="img-btn btn-crimson xs"><span class="btn-main">儲存算力金鑰</span></button>
+            <button id="btn-test-ai-key" class="img-btn btn-ivory xs"><span class="btn-main">測試連線</span></button>
+            <button id="btn-clear-ai-key" class="img-btn btn-stone xs"><span class="btn-main">清除金鑰</span></button>
+          </div>
+          <div id="settings-ai-status" class="settings-ai-status">狀態：離線模式（未設定對話金鑰，不影響完整主線）</div>
+        </div>
+        <div class="settings-block">
+          <div class="settings-block-title">五、本機存檔與輪迴紀錄管理</div>
+          <p class="settings-hint">
+            若想從零體驗初見流程或清除所有異常檔案、勳章與結局紀錄，可於此重設本機存檔（此操作無法復原，不會清除您的音量偏好）。
+          </p>
+          <div class="settings-btn-row">
+            <button id="btn-reset-save" class="img-btn btn-stone xs"><span class="btn-main">重設所有地窖紀錄</span></button>
+          </div>
+          <div id="settings-reset-status" class="settings-ai-status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 18. 美術設定集全螢幕大圖鑑賞（Lightbox） ==================== -->
+  <div id="art-lightbox" class="modal hidden">
+    <div class="lightbox-inner">
+      <button id="btn-close-lightbox" class="img-btn btn-stone xs lightbox-close"><span class="btn-main">關閉 ✕</span></button>
+      <img id="lightbox-img" src="" alt="大圖預覽" />
+      <div class="lightbox-caption">
+        <strong id="lightbox-title"></strong>
+        <span id="lightbox-sub"></span>
+      </div>
+    </div>
+  </div>
+
+  <script src="memes_123.js"></script>
+  <script src="data.js"></script>
+  <script src="audio.js"></script>
+  <script src="stage_fx.js"></script>
+  <script src="uv_inspect.js"></script>
+  <script src="title_live2d.js"></script>
+  <script src="dlc_and_ai.js"></script>
+  <script src="pv_player.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
