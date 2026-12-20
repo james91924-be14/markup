@@ -741,7 +741,7 @@ body.mode-vn .table-dock { transform: translateY(115%); opacity: 0; pointer-even
 }
 
 /* 手機直向 ＆ 窄螢幕平板 (<= 880px) */
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   :root { --dock-h: 356px; }
 
   /* 頂部 HUD 折成兩排不擠壓 */
@@ -862,7 +862,7 @@ body.mode-vn .table-dock { transform: translateY(115%); opacity: 0; pointer-even
 }
 
 /* 手機橫向模式 (max-height <= 540px) */
-@media (max-height: 540px) and (min-width: 600px) {
+@media (max-height: 540px) and (orientation: landscape) {
   :root { --dock-h: 176px; }
   .top-hud { padding: 5px 12px; }
   .opp-name { font-size: 18px; }
@@ -1049,7 +1049,7 @@ body.virus-hijacking::after {
 .confirm-actions { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
 
 /* 手機直向：Live2D 封面與攤開生死狀完美自適應！ */
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   #title-screen { align-items: flex-end; justify-content: center; padding: 0 12px 18px; }
   .title-vignette { background: linear-gradient(180deg, rgba(6,8,12,0.12) 0%, rgba(6,8,12,0.38) 46%, rgba(6,8,12,0.95) 75%); }
   .title-content { width: 96vw; max-width: 96vw; align-items: center; text-align: center; gap: 8px; padding: 8px; }
@@ -1133,7 +1133,7 @@ body.virus-hijacking::after {
 .ost-sub { font-size: 13px; color: #E2DCD2; }
 .ost-mood { font-size: 12px; color: #A8B4C2; margin-bottom: 4px; }
 
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   .title-ost-pill { top: 10px; bottom: auto; left: 10px; padding: 4px 8px; gap: 6px; }
   .ost-mini-meta { max-width: 120px; }
   .ost-slider { width: 52px; }
@@ -1306,7 +1306,7 @@ body.virus-hijacking::after {
 .ost-nowbar-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.12); overflow: hidden; }
 .ost-nowbar-fill { height: 100%; background: var(--crimson); transition: width 0.25s linear; }
 
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   .gate-top-strip { padding: 12px 14px 0; }
   .gate-coord { font-size: 10px; letter-spacing: 0.12em; }
   .gate-center-stage { top: 55%; gap: 14px; }
@@ -1435,7 +1435,7 @@ body.virus-hijacking::after {
   font-family: var(--serif); font-size: 13.5px;
 }
 
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   .title-auth-seal { right: 10px; bottom: 10px; font-size: 10.5px; padding: 5px 9px; max-width: 92vw; }
   .dlc-grid { grid-template-columns: 1fr; }
   .dlc-card { grid-template-columns: 104px 1fr; }
@@ -1546,7 +1546,7 @@ body.virus-hijacking::after {
 .title-akane-bubble { top: 60px; }
 
 /* 手機直向 (<= 880px)：雙平台觸控安全區、封面防重疊與頂部 HUD 優化 */
-@media (max-width: 880px) {
+@media (max-width: 880px) and (orientation: portrait) {
   #title-screen {
     padding: 54px 12px calc(52px + env(safe-area-inset-bottom, 0px));
   }
@@ -1578,7 +1578,7 @@ body.virus-hijacking::after {
 }
 
 /* 極窄手機 (<= 430px)：讓 7 顆 HUD 右上按鈕依然俐落排開不爆版 */
-@media (max-width: 430px) {
+@media (max-width: 430px) and (orientation: portrait) {
   .hud-right { gap: 3px; flex-wrap: nowrap; }
   .corner-icon-btn img, .hud-fs-glyph { width: 27px; height: 27px; font-size: 13px; }
   .corner-icon-btn span:not(.hud-fs-glyph) { font-size: 9px; }
@@ -1588,7 +1588,7 @@ body.virus-hijacking::after {
 }
 
 /* 手機橫向模式 (max-height <= 540px)：確保啟動閘門、標題主頁與映像廳皆零裁切 */
-@media (max-height: 540px) and (min-width: 560px) {
+@media (max-height: 540px) and (orientation: landscape) {
   #title-screen { align-items: center; padding: 10px 16px 38px; }
   .title-content { gap: 5px; padding: 4px 12px; }
   .title-timestamp { font-size: 10.5px; padding: 3px 10px; }
@@ -1612,4 +1612,146 @@ body.virus-hijacking::after {
 
   .hud-fs-glyph { width: 30px; height: 30px; font-size: 14px; }
   .pv-chapters-row { display: none; }
+}
+
+
+/* ==================== v11.3 手機強制鎖定橫向遮罩 ＆ 橫向掌機版面精修 ==================== */
+.rotate-landscape-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 9999;
+  width: 100vw; height: 100vh; height: 100dvh;
+  background: radial-gradient(circle at 50% 35%, rgba(28, 12, 18, 0.96), rgba(5, 7, 11, 0.99) 72%);
+  backdrop-filter: blur(8px);
+  align-items: center; justify-content: center;
+  padding: 24px;
+  touch-action: none;
+}
+/* 觸控行動裝置處於直向時，自動強制鎖定畫面（不影響桌機窄視窗） */
+@media (orientation: portrait) and (pointer: coarse) {
+  .rotate-landscape-overlay { display: flex; }
+}
+body.mobile-portrait-locked .rotate-landscape-overlay {
+  display: flex !important;
+}
+
+.rotate-card {
+  width: min(360px, 90vw);
+  background: rgba(13, 16, 24, 0.96);
+  border: 2px solid var(--crimson);
+  box-shadow: 0 0 0 1px rgba(240, 209, 144, 0.32), 0 24px 60px rgba(0, 0, 0, 0.95);
+  padding: 28px 22px 24px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px;
+}
+.rotate-phone-stage {
+  position: relative; width: 78px; height: 78px;
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 2px;
+}
+.rotate-phone-icon {
+  width: 34px; height: 58px;
+  border: 2.5px solid var(--gold); border-radius: 6px;
+  background: rgba(158, 31, 49, 0.22);
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+  padding: 5px 3px 4px;
+  box-shadow: 0 0 16px rgba(240, 209, 144, 0.28);
+  animation: phoneTurnLandscape 2.4s ease-in-out infinite;
+}
+.rotate-phone-screen {
+  width: 100%; flex: 1;
+  background: linear-gradient(180deg, rgba(214, 51, 72, 0.42), rgba(20, 24, 34, 0.7));
+  border-radius: 2px;
+}
+.rotate-phone-bar {
+  width: 12px; height: 2px; background: var(--gold); border-radius: 2px; margin-top: 3px;
+}
+.rotate-arrow {
+  position: absolute; right: 2px; top: 2px;
+  font-size: 24px; font-weight: 900; color: var(--crimson-soft);
+  text-shadow: 0 0 10px rgba(214, 51, 72, 0.8);
+}
+@keyframes phoneTurnLandscape {
+  0%, 18% { transform: rotate(0deg); }
+  48%, 76% { transform: rotate(-90deg); }
+  100% { transform: rotate(0deg); }
+}
+.rotate-kicker {
+  font-family: monospace; font-size: 11px; font-weight: 900;
+  letter-spacing: 0.16em; color: var(--crimson-soft);
+}
+.rotate-title {
+  font-size: 20px; font-weight: 900; color: var(--gold);
+  margin: 0; letter-spacing: 0.05em;
+}
+.rotate-desc {
+  font-size: 13.5px; line-height: 1.65; color: #DFD9CE; margin: 0 0 6px;
+}
+.rotate-desc strong { color: #FFF; }
+
+/* 手機橫向掌機模式精修 (height <= 540px, landscape)：確保 7 顆 HUD 按鈕、三欄牌桌與角色完整零重疊 */
+@media (max-height: 540px) and (orientation: landscape) {
+  :root { --dock-h: 162px; }
+  .top-hud {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start; padding: 4px 10px; gap: 6px;
+  }
+  .seat-num { font-size: 11.5px; }
+  .seat-clock { font-size: 10px; padding: 0 5px; }
+  .opp-name { font-size: 17px; }
+  .opp-role-tag { font-size: 11px; }
+  .mind-row { margin-top: 2px; gap: 5px; }
+  .mind-label { font-size: 11px; }
+  .mind-pip { width: 15px; height: 8px; }
+  .wax-row img { width: 22px; height: 22px; }
+  .goal-strip { font-size: 11px; padding: 2px 9px; gap: 5px; }
+  .hud-right { gap: 5px; }
+  .corner-icon-btn img { width: 28px; height: 28px; }
+  .corner-icon-btn span:not(.hud-fs-glyph) { font-size: 9.5px; }
+  .hud-fs-glyph { width: 28px; height: 28px; font-size: 13.5px; }
+
+  .akane-wrap { width: min(210px, calc(100dvh - 110px)); height: min(210px, calc(100dvh - 110px)); bottom: 86px; left: 4%; }
+  .opp-wrap   { width: min(260px, calc(100dvh - 90px));  height: min(260px, calc(100dvh - 90px));  bottom: 84px; }
+  body.mode-duel .akane-wrap { width: min(170px, calc(100dvh - var(--dock-h) - 56px)); height: min(170px, calc(100dvh - var(--dock-h) - 56px)); bottom: calc(var(--dock-h) + 52px); }
+  body.mode-duel .opp-wrap   { width: min(210px, calc(100dvh - var(--dock-h) - 46px)); height: min(210px, calc(100dvh - var(--dock-h) - 46px)); bottom: calc(var(--dock-h) + 48px); }
+
+  .table-dock {
+    display: grid; grid-template-columns: 205px 1fr 205px;
+    height: var(--dock-h); padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px)); gap: 8px;
+  }
+  .demon-frame-btn { width: 58px; height: 82px; }
+  #desk-wave-canvas { top: 10px; left: 9px; width: 40px; height: 50px; }
+  .frame-overlay { width: 58px; height: 70px; }
+  .ap-candles-row { height: 46px; }
+  .ap-candle-img { height: 42px; }
+  .explore-plaque { height: 34px; font-size: 11.5px; padding-left: 24px; }
+  .center-top-strip { height: 46px; }
+  .lot-thumb-btn { width: 66px; height: 44px; }
+  .lot-title { font-size: 12px; }
+  .lot-odd-hint { display: none; }
+  .hand-cards-row { height: 94px; gap: 6px; }
+  .tcard { width: 146px; height: 92px; padding: 6px 8px; }
+  .tcard-cost { font-size: 9.5px; padding: 1px 5px; }
+  .tcard-name { font-size: 12px; }
+  .tcard-desc { font-size: 10px; line-height: 1.25; }
+  .player-status-card { padding: 3px 6px; }
+  .player-name-txt { font-size: 12px; }
+  .next-seal-txt { font-size: 10px; }
+  .wax-row.xs img { width: 18px; height: 18px; }
+  .grid-btn { min-height: 38px; padding: 0 4px; }
+  .grid-btn .btn-main { font-size: 12.5px; }
+  .grid-btn .btn-sub { font-size: 9.5px; }
+
+  .dialogue-layer { bottom: 6px; width: min(760px, 90vw); }
+  .dialogue-box { min-height: 78px; padding: 22px 24px 10px; }
+  .dialogue-text { font-size: 14px; line-height: 1.48; }
+  body.mode-duel .dialogue-layer { bottom: calc(var(--dock-h) + 3px); }
+  body.mode-duel .dialogue-box { min-height: 62px; padding: 20px 22px 8px; }
+  body.mode-duel .dialogue-text { font-size: 13px; line-height: 1.4; }
+
+  .tut-banner { top: 68px; padding: 8px 14px; }
+  .tut-text { font-size: 12.5px; }
+  .waiver-book-stage { max-height: 94dvh; overflow-y: auto; }
+  .uv-canvas-wrap { max-height: 62dvh; }
+  .side-choices { bottom: 102px; gap: 6px; }
+  .side-choice-btn { font-size: 13px; padding: 8px 14px 8px 18px; }
+  .virus-dance-pip { width: 164px; right: 10px; bottom: calc(var(--dock-h) + 10px); top: auto; }
 }

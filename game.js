@@ -67,18 +67,62 @@
     isActive() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement);
     },
+    isMobileTouch() {
+      return (
+        ("ontouchstart" in window || (navigator.maxTouchPoints || 0) > 0 || window.matchMedia("(pointer: coarse)").matches) &&
+        Math.min(window.innerWidth, window.innerHeight) <= 900
+      );
+    },
+    lockLandscape() {
+      if (!this.isMobileTouch()) return;
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === "function") {
+          const p = screen.orientation.lock("landscape");
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        }
+      } catch (e) {}
+    },
+    unlockOrientation() {
+      try {
+        if (screen.orientation && typeof screen.orientation.unlock === "function") {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    },
+    syncMobileOrientationLock() {
+      const locked = this.isMobileTouch() && window.innerHeight > window.innerWidth;
+      document.body.classList.toggle("mobile-portrait-locked", locked);
+      const forceBtn = $("btn-force-landscape");
+      const descEl = $("rotate-desc");
+      if (forceBtn) forceBtn.classList.toggle("hidden", !this.isSupported());
+      if (descEl && !this.isSupported()) {
+        descEl.innerHTML = "第七地窖拍賣廳已鎖定為<strong>橫向寬螢幕模式</strong>。請在控制中心關閉直向鎖定，並將手機橫向旋轉即可繼續遊玩。";
+      }
+    },
     enter() {
-      if (!this.isSupported() || this.isActive()) return;
+      if (!this.isSupported()) {
+        this.lockLandscape();
+        return;
+      }
+      if (this.isActive()) {
+        this.lockLandscape();
+        return;
+      }
       const el = document.documentElement;
       try {
         const fn = el.requestFullscreen || el.webkitRequestFullscreen;
         if (fn) {
           const res = fn.call(el);
-          if (res && typeof res.catch === "function") res.catch(() => {});
+          if (res && typeof res.then === "function") {
+            res.then(() => this.lockLandscape()).catch(() => {});
+          } else {
+            this.lockLandscape();
+          }
         }
       } catch (e) {}
     },
     exit() {
+      this.unlockOrientation();
       if (!this.isActive()) return;
       try {
         const fn = document.exitFullscreen || document.webkitExitFullscreen;
@@ -3214,6 +3258,16 @@
     bindFsToggle("btn-title-fs");
     bindFsToggle("btn-hud-fs");
     bindFsToggle("btn-settings-fs-toggle");
+    const btnForceLand = $("btn-force-landscape");
+    if (btnForceLand) {
+      btnForceLand.onclick = (e) => {
+        e.stopPropagation();
+        window.sfx.playUiClick();
+        vaultFullscreen.enter();
+        setTimeout(() => vaultFullscreen.syncMobileOrientationLock(), 260);
+      };
+    }
+    vaultFullscreen.syncMobileOrientationLock();
 
     const chkAutoFs = $("chk-gate-autofs");
     if (chkAutoFs) {
@@ -3233,7 +3287,9 @@
       };
     }
     const onFsChanged = () => {
+      if (vaultFullscreen.isActive()) vaultFullscreen.lockLandscape();
       vaultFullscreen.syncUI();
+      vaultFullscreen.syncMobileOrientationLock();
       setTimeout(() => {
         window.dispatchEvent(new Event("resize"));
         if (STATE.phase === "PLAYER_TURN") updateLiveCoach();
@@ -3241,8 +3297,10 @@
     };
     document.addEventListener("fullscreenchange", onFsChanged);
     document.addEventListener("webkitfullscreenchange", onFsChanged);
+    window.addEventListener("resize", () => vaultFullscreen.syncMobileOrientationLock());
     window.addEventListener("orientationchange", () => {
       setTimeout(() => {
+        vaultFullscreen.syncMobileOrientationLock();
         window.dispatchEvent(new Event("resize"));
         if (STATE.phase === "PLAYER_TURN") updateLiveCoach();
       }, 180);

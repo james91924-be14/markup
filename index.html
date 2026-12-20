@@ -15,6 +15,27 @@
 </head>
 <body class="cursor-pen mode-vn">
 
+  <!-- ==================== 0.0 手機直向強制鎖定橫向遮罩 ==================== -->
+  <div id="rotate-landscape-overlay" class="rotate-landscape-overlay" aria-live="polite">
+    <div class="rotate-card">
+      <div class="rotate-phone-stage" aria-hidden="true">
+        <div class="rotate-phone-icon">
+          <div class="rotate-phone-screen"></div>
+          <div class="rotate-phone-bar"></div>
+        </div>
+        <span class="rotate-arrow">↻</span>
+      </div>
+      <div class="rotate-kicker">GVA-07 · LANDSCAPE LOCKED</div>
+      <h2 class="rotate-title">請將手機旋轉為橫向遊玩</h2>
+      <p id="rotate-desc" class="rotate-desc">
+        第七地窖拍賣廳已鎖定為<strong>橫向寬螢幕模式</strong>，確保牌桌、角色立繪與映像完整呈現。請關閉手機直向鎖定並橫拿裝置，或直接點擊下方按鈕切換橫向全螢幕。
+      </p>
+      <button id="btn-force-landscape" class="img-btn btn-crimson sm" type="button">
+        <span class="btn-main">⛶ 一鍵切換橫向全螢幕</span>
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== 0. GVA-07 電影級實繪重型雙開鐵門啟動閘門 ==================== -->
   <section id="loading-gate-screen" class="screen active">
     <canvas id="gate-canvas" class="gate-canvas"></canvas>
@@ -838,7 +859,7 @@
         <div class="settings-block">
           <div class="settings-block-title">三、顯示與全螢幕設定（桌機 ＆ 手機）</div>
           <p id="settings-fs-hint" class="settings-hint">
-            本作支援桌機寬螢幕與手機直／橫向自適應版面。您可隨時點此或按鍵盤 <code>F</code> 切換全螢幕。
+            本作支援桌機寬螢幕與<strong>手機橫向鎖定模式</strong>。您可隨時點此或按鍵盤 <code>F</code> 切換全螢幕。
           </p>
           <div class="settings-btn-row" style="align-items:center">
             <button id="btn-settings-fs-toggle" class="img-btn btn-crimson xs"><span class="btn-main" id="settings-fs-btn-txt">⛶ 進入全螢幕</span></button>
