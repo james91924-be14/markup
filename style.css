@@ -2060,3 +2060,27 @@ body.mobile-portrait-locked .rotate-landscape-overlay {
   cursor: url("assets/cursor_hand.png") 6 4, pointer;
 }
 .newbie-skip-chk input { accent-color: var(--crimson); width: 15px; height: 15px; }
+
+
+/* ==================== v11.7 緋音手把手教學熱身局：強引導高亮與鎖定態 ==================== */
+body.practice-mode .tcard.practice-locked {
+  opacity: 0.34 !important;
+  filter: grayscale(0.85) brightness(0.65) !important;
+  transform: none !important;
+}
+body.practice-mode .tcard.tut-highlight {
+  opacity: 1 !important;
+  filter: brightness(1.12) !important;
+  transform: translateY(-8px) scale(1.04) !important;
+  z-index: 40 !important;
+}
+body.practice-mode #btn-open-explore,
+body.practice-mode #btn-demon-frame {
+  opacity: 0.42;
+  filter: grayscale(0.75);
+}
+#btn-close-uv.tut-highlight,
+#btn-reveal-continue.tut-highlight {
+  box-shadow: 0 0 0 3px #FF5A6E, 0 0 28px rgba(255, 90, 110, 0.98) !important;
+  animation: tutPulse 0.75s infinite alternate;
+}
